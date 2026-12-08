@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BookCoin</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#f4f5f8; --surface:#ffffff; --surface-2:#eceff5; --text:#1b2231; --muted:#5a6479;
+  --border:#d9dee8; --primary:#2c4a7c; --primary-ink:#ffffff; --accent:#a86b12;
+  --ok:#1d7448; --ok-bg:#e2f4ea; --warn:#8a5a00; --warn-bg:#fcf1d8; --danger:#b42318; --danger-bg:#fde6e3;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1319; --surface:#171d28; --surface-2:#1f2735; --text:#e6eaf2; --muted:#9ba5b9;
+    --border:#2c3648; --primary:#8fb0ff; --primary-ink:#0e1319; --accent:#f0b35a;
+    --ok:#6fd4a0; --ok-bg:#16322a; --warn:#f0c674; --warn-bg:#3a2e14; --danger:#ff8d84; --danger-bg:#3d1e1c;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1319; --surface:#171d28; --surface-2:#1f2735; --text:#e6eaf2; --muted:#9ba5b9;
+  --border:#2c3648; --primary:#8fb0ff; --primary-ink:#0e1319; --accent:#f0b35a;
+  --ok:#6fd4a0; --ok-bg:#16322a; --warn:#f0c674; --warn-bg:#3a2e14; --danger:#ff8d84; --danger-bg:#3d1e1c;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-text-size-adjust:100%;min-height:100vh}
+h1,h2,h3{line-height:1.25;margin:0 0 8px}
+h1{font-size:28px} h2{font-size:20px} h3{font-size:17px}
+p{margin:0 0 8px}
+a{color:var(--primary)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.error{color:var(--danger)}
+.section-title{margin:22px 0 10px}
+
+/* ---------- Shell ---------- */
+.shell{display:block;min-height:100vh}
+.main{flex:1 1 auto;min-width:0}
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
+.brand{font-weight:800;font-size:20px;color:var(--primary);margin-right:auto;letter-spacing:.2px}
+.coin{background:var(--warn-bg);color:var(--warn);font-weight:700;border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.who{color:var(--muted);font-size:14px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.content{padding:16px 16px 110px;max-width:1120px;margin:0 auto}
+
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--surface);
+  border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.nav a{flex:1;display:flex;align-items:center;justify-content:center;min-height:56px;padding:6px 2px;color:var(--muted);
+  text-decoration:none;font-size:12.5px;font-weight:600;text-align:center;line-height:1.2}
+.nav a.active{color:var(--primary)}
+.nav a.active::before{content:"";position:absolute}
+
+@media (min-width:900px){
+  .shell{display:flex;align-items:stretch}
+  .nav{position:sticky;top:0;height:100vh;width:230px;flex:0 0 230px;flex-direction:column;
+    border-top:0;border-right:1px solid var(--border);padding:18px 12px;background:var(--surface)}
+  .nav .nav-brand{display:block;font-weight:800;font-size:22px;color:var(--primary);padding:6px 12px 18px}
+  .nav a{justify-content:flex-start;flex:0 0 auto;min-height:46px;padding:10px 14px;border-radius:10px;font-size:15px;color:var(--text)}
+  .nav a.active{background:var(--surface-2);color:var(--primary)}
+  .nav a:hover{background:var(--surface-2)}
+  .content{padding:28px 32px 48px}
+  .topbar{padding-left:32px;padding-right:32px}
+}
+.nav .nav-brand{display:none}
+@media (min-width:900px){ .nav .nav-brand{display:block} .brand{display:none} }
+
+/* ---------- Components ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+.list{display:grid;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.stat span{display:block;color:var(--muted);font-size:13px}
+.stat strong{font-size:26px}
+.stat.accent{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.stat.accent span{color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.row .grow{flex:1 1 200px;min-width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.book .cover{width:100%;height:92px;border-radius:10px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-size:40px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{background:var(--surface-2);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:var(--surface-2);color:var(--muted);align-self:flex-start}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.danger{background:var(--danger-bg);color:var(--danger)}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);
+  font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{background:var(--surface-2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.btn.primary:hover{filter:brightness(1.08);background:var(--primary)}
+.btn.ghost{background:transparent}
+.btn.block{width:100%}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);
+  border-radius:10px;background:var(--surface);color:var(--text)}
+textarea{min-height:140px;resize:vertical}
+input[type=checkbox]{width:20px;min-height:20px;height:20px}
+.check{display:flex;align-items:center;gap:8px;font-weight:600}
+.stack{display:grid;gap:12px}
+.form-row{display:grid;gap:12px;grid-template-columns:1fr}
+.progress{display:grid;gap:10px;margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+.progress .inline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filters select{width:auto;min-width:200px}
+.steps{margin:0 0 10px;padding-left:20px}
+.steps li{margin-bottom:6px}
+.banner{background:var(--warn-bg);color:var(--warn);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;font-size:14px}
+.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius)}
+.feedback{margin-top:6px;padding:8px 10px;background:var(--surface-2);border-radius:8px;font-size:14px}
+
+/* Auth */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth{width:min(420px,100%);display:grid;gap:14px;padding:24px}
+.auth .brand-big{font-size:32px;font-weight:800;color:var(--primary);margin:0}
+
+/* Dialog */
+dialog{border:0;border-radius:var(--radius);padding:0;width:min(640px,calc(100vw - 32px));max-height:90vh;
+  background:var(--surface);color:var(--text);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(10,14,22,.5)}
+.dlg{display:flex;flex-direction:column;max-height:90vh}
+.dlg-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dlg-body{padding:16px 18px;overflow:auto;display:grid;gap:12px}
+.dlg-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+fieldset.q{border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:10px;margin:0}
+fieldset.q legend{font-weight:700;padding:0 6px}
+.opts{display:grid;gap:8px;grid-template-columns:1fr}
+.opt{grid-template-columns:28px 1fr;align-items:center;gap:8px;font-weight:600}
+.opt span{font-weight:800;color:var(--primary);text-align:center}
+
+/* Toast */
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(76px + env(safe-area-inset-bottom));z-index:50;
+  background:var(--text);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;max-width:min(560px,calc(100vw - 32px));text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--danger);color:#fff}
+@media (min-width:900px){ .toast{bottom:24px} }
+
+@media (min-width:700px){
+  .grid2{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr 1fr}
+  .opts{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="auth" class="auth-wrap" hidden>
+  <form id="auth-form" class="card auth" autocomplete="on">
+    <p class="brand-big">BookCoin</p>
+    <p class="muted">Kitob o‘qing, taqriz yozing, savollarga javob bering va coin ishlang.</p>
+    <label>Ism-familiya <input name="full_name" required maxlength="160" autocomplete="name"></label>
+    <label>Elektron pochta <input name="email" type="email" required maxlength="255" autocomplete="email"></label>
+    <button class="btn primary block" type="submit">Kirish</button>
+    <p class="muted small">Demo rejim: parol so‘ralmaydi. Production’da universitet SSO ulanadi.</p>
+  </form>
+</div>
+
+<!-- App shell -->
+<div id="app" class="shell" hidden>
+  <nav class="nav" aria-label="Asosiy menyu">
+    <span class="nav-brand">BookCoin</span>
+    <a href="#home" data-nav="home">Bosh sahifa</a>
+    <a href="#books" data-nav="books">Kitoblar</a>
+    <a href="#media" data-nav="media">Kino &amp; video</a>
+    <a href="#practice" data-nav="practice">Amaliyot</a>
+    <a href="#admin" data-nav="admin">Boshqaruv</a>
+  </nav>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="brand">BookCoin</span>
+      <span id="coin-pill" class="coin" title="Coin balansi">— BC</span>
+      <span id="who" class="who"></span>
+      <button id="logout" class="btn small ghost" type="button">Chiqish</button>
+    </header>
+
+    <main class="content">
+      <section data-view="home" class="view">
+        <h1>Bosh sahifa</h1>
+        <div id="home-body"></div>
+      </section>
+
+      <section data-view="books" class="view" hidden>
+        <h1>Kitoblar va o‘qishlar</h1>
+        <div id="books-body"></div>
+      </section>
+
+      <section data-view="media" class="view" hidden>
+        <h1>Kino &amp; video markazi</h1>
+        <div id="media-body"></div>
+      </section>
+
+      <section data-view="practice" class="view" hidden>
+        <h1>Amaliy topshiriqlar</h1>
+        <div id="practice-body"></div>
+      </section>
+
+      <section data-view="admin" class="view" hidden>
+        <h1>Boshqaruv (prototip)</h1>
+        <div class="banner">Bu bo‘lim faqat demo uchun. Production’da faqat moderator/admin roli kira oladi.</div>
+        <div id="admin-stats" class="stats"></div>
+        <div class="grid2">
+          <form id="admin-book-form" class="card stack">
+            <h2>Kitob qo‘shish</h2>
+            <label>Nomi <input name="title" required maxlength="300"></label>
+            <label>Muallif <input name="author" maxlength="200"></label>
+            <label>Kategoriya <input name="category" maxlength="100" value="General"></label>
+            <button class="btn primary" type="submit">Qo‘shish</button>
+          </form>
+          <form id="admin-media-form" class="card stack">
+            <h2>Media qo‘shish</h2>
+            <label>Nomi <input name="title" required maxlength="300"></label>
+            <label>Tavsif <input name="description" maxlength="1000"></label>
+            <label>Tur
+              <select name="media_type">
+                <option value="video">Video</option><option value="film">Film</option>
+                <option value="lecture">Ma‘ruza</option><option value="documentary">Hujjatli</option>
+              </select>
+            </label>
+            <label>Kategoriya <input name="category" maxlength="100" value="General"></label>
+            <label>Havola (https://…) <input name="url" type="url" required maxlength="1000"></label>
+            <label>Davomiyligi (daqiqa) <input name="duration_minutes" type="number" min="1"></label>
+            <button class="btn primary" type="submit">Qo‘shish</button>
+          </form>
+        </div>
+        <div class="grid2" style="margin-top:14px">
+          <form id="admin-approve-form" class="card stack">
+            <h2>O‘qishni tasdiqlash</h2>
+            <label>O‘qish ID si <input name="reading_id" type="number" min="1" required></label>
+            <p class="muted small">Taqriz va kamida 5 ta noyob savol bo‘lsa, 1 coin beriladi.</p>
+            <button class="btn primary" type="submit">Tasdiqlash</button>
+          </form>
+          <form id="admin-review-form" class="card stack">
+            <h2>Amaliy ishni baholash</h2>
+            <label>Topshiriq ID si <input name="submission_id" type="number" min="1" required></label>
+            <label>Qaror
+              <select name="approved"><option value="true">Tasdiqlash (mukofot beriladi)</option><option value="false">Rad etish</option></select>
+            </label>
+            <label>Izoh <textarea name="feedback" rows="3" maxlength="2000"></textarea></label>
+            <button class="btn primary" type="submit">Saqlash</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Shared dialog -->
+<dialog id="dlg">
+  <form id="dlg-form" class="dlg" method="dialog">
+    <div class="dlg-head"><h2 id="dlg-title" style="margin:0"></h2>
+      <button class="btn small ghost" type="button" id="dlg-x" aria-label="Yopish">✕</button></div>
+    <div id="dlg-body" class="dlg-body"></div>
+    <div class="dlg-foot">
+      <button class="btn" type="button" id="dlg-cancel">Bekor qilish</button>
+      <button class="btn primary" type="submit">Yuborish</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- helpers ---------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeHref = u => { try { const x = new URL(u); return (x.protocol === "http:" || x.protocol === "https:") ? x.href : null; } catch { return null; } };
+const LOADING = '<p class="muted">Yuklanmoqda…</p>';
+
+const storage = {
+  get() { try { return JSON.parse(localStorage.getItem("bookcoin.user") || "null"); } catch { return null; } },
+  set(v) { try { v ? localStorage.setItem("bookcoin.user", JSON.stringify(v)) : localStorage.removeItem("bookcoin.user"); } catch {} }
+};
+let user = storage.get();
+
+async function api(path, { method = "GET", body, params } = {}) {
+  let url = path;
+  if (params) url += "?" + new URLSearchParams(params).toString();
+  const opts = { method, headers: {} };
+  if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+  let res;
+  try { res = await fetch(url, opts); }
+  catch { throw new Error("Server bilan aloqa yo‘q. Serverni tekshiring."); }
+  let data = null;
+  try { data = await res.json(); } catch {}
+  if (!res.ok) {
+    let msg = data && data.detail;
+    if (Array.isArray(msg)) msg = msg.map(e => e.msg).join("; ");
+    throw new Error(msg || `Xatolik: ${res.status}`);
+  }
+  return data;
+}
+
+function toast(msg, kind = "ok") {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast show" + (kind === "err" ? " err" : "");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 3400);
+}
+function run(fn) { Promise.resolve().then(fn).catch(e => toast(e.message, "err")); }
+
+const STATUS = {
+  in_progress: ["O‘qilmoqda", ""], submitted: ["Moderatsiyada", "warn"], approved: ["Tasdiqlangan", "ok"],
+  pending: ["Kutilmoqda", "warn"], rejected: ["Rad etildi", "danger"]
+};
+const statusBadge = s => { const [t, c] = STATUS[s] || [s, ""]; return `<span class="badge ${c}">${esc(t)}</span>`; };
+const TYPE = { video: "Video", film: "Film", lecture: "Ma‘ruza", documentary: "Hujjatli" };
+
+/* ---------- auth & shell ---------- */
+async function showApp() {
+  $("#auth").hidden = true;
+  $("#app").hidden = false;
+  $("#who").textContent = user.full_name;
+  refreshCoins();
+}
+async function refreshCoins() {
+  try {
+    const c = await api("/me/coins", { params: { user_id: user.id } });
+    $("#coin-pill").textContent = `${c.balance} BC`;
+  } catch {}
+}
+function showAuth() {
+  $("#app").hidden = true;
+  $("#auth").hidden = false;
+}
+
+const VIEWS = { home: renderHome, books: renderBooks, media: renderMedia, practice: renderPractice, admin: renderAdmin };
+function route() {
+  if (!user) { showAuth(); return; }
+  showApp();
+  const key = VIEWS[(location.hash || "#home").slice(1)] ? location.hash.slice(1) : "home";
+  $$("[data-view]").forEach(v => { v.hidden = v.dataset.view !== key; });
+  $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === key));
+  VIEWS[key]();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+$("#auth-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  run(async () => {
+    const d = await api("/dev/bootstrap-user", { method: "POST",
+      params: { full_name: String(f.get("full_name")).trim(), email: String(f.get("email")).trim().toLowerCase() } });
+    user = { id: d.id, full_name: String(f.get("full_name")).trim(), email: String(f.get("email")).trim().toLowerCase() };
+    storage.set(user);
+    location.hash = "#home";
+    route();
+  });
+});
+$("#logout").addEventListener("click", () => {
+  storage.set(null); user = null; location.hash = ""; route();
+});
+
+/* ---------- dialog ---------- */
+const dlg = $("#dlg");
+function openDialog(title, bodyHtml, onSubmit) {
+  $("#dlg-title").textContent = title;
+  $("#dlg-body").innerHTML = bodyHtml;
+  const form = $("#dlg-form");
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const btn = form.querySelector('[type="submit"]');
+    btn.disabled = true;
+    try { await onSubmit(new FormData(form), form); dlg.close(); }
+    catch (err) { toast(err.message, "err"); }
+    finally { btn.disabled = false; }
+  };
+  dlg.showModal();
+}
+$("#dlg-cancel").addEventListener("click", () => dlg.close());
+$("#dlg-x").addEventListener("click", () => dlg.close());
+
+/* ---------- Home ---------- */
+async function renderHome() {
+  const box = $("#home-body");
+  box.innerHTML = LOADING;
+  try {
+    const d = await api(`/dashboard/student/${user.id}`);
+    $("#coin-pill").textContent = `${d.coin_balance} BC`;
+    box.innerHTML = `
+      <div class="stats">
+        <div class="stat"><span>Jami o‘qishlar</span><strong>${esc(d.readings_total)}</strong></div>
+        <div class="stat"><span>Tasdiqlangan</span><strong>${esc(d.readings_approved)}</strong></div>
+        <div class="stat accent"><span>BookCoin balansi</span><strong>${esc(d.coin_balance)}</strong></div>
+      </div>
+      <div class="grid2">
+        <form id="reward-form" class="card stack">
+          <h2>Coin yechib olish so‘rovi</h2>
+          <label>Summa (BC) <input name="amount" type="number" min="0.01" step="0.01" required></label>
+          <label>Izoh <input name="note" maxlength="500" placeholder="Ixtiyoriy"></label>
+          <button class="btn primary" type="submit">So‘rov yuborish</button>
+        </form>
+        <section class="card">
+          <h2>Qanday ishlaydi?</h2>
+          <ol class="steps">
+            <li>Kitobni tanlab, o‘qishni boshlang.</li>
+            <li>Kamida 100 belgili taqriz yozing.</li>
+            <li>Kamida 5 ta savol tuzing.</li>
+            <li>Moderator tasdiqlagach, 1 BookCoin olasiz.</li>
+          </ol>
+          <p class="muted small">Kino ko‘rish o‘zi coin bermaydi. Tekshirilgan amaliy topshiriq esa mukofotlanadi.</p>
+        </section>
+      </div>`;
+    $("#reward-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      run(async () => {
+        const r = await api("/rewards", { method: "POST",
+          body: { user_id: user.id, amount: String(f.get("amount")), note: String(f.get("note") || "") } });
+        toast(`So‘rov qabul qilindi (#${r.id})`);
+        e.target.reset();
+        renderHome();
+      });
+    });
+  } catch (err) {
+    box.innerHTML = `<p class="error">${esc(err.message)}</p>`;
+  }
+}
+
+/* ---------- Books & readings ---------- */
+function readingCard(r) {
+  const locked = r.status === "approved";
+  return `<article class="card row">
+    <div class="grow">
+      <h3>${esc(r.title)}</h3>
+      <p class="muted small">ID ${esc(r.id)} · Taqriz: ${r.has_review ? esc(r.review_chars) + " belgi" : "yo‘q"} · Savollar: ${esc(r.questions)}/5</p>
+    </div>
+    ${statusBadge(r.status)}
+    <div class="actions">
+      <button class="btn small" data-review="${esc(r.id)}" ${locked ? "disabled" : ""}>Taqriz yozish</button>
+      <button class="btn small" data-questions="${esc(r.id)}" ${locked ? "disabled" : ""}>Savollar</button>
+    </div>
+  </article>`;
+}
+
+async function renderBooks() {
+  const box = $("#books-body");
+  box.innerHTML = LOADING;
+  try {
+    const [books, readings] = await Promise.all([api("/books"), api("/me/readings", { params: { user_id: user.id } })]);
+    const started = new Map(readings.map(r => [r.book_id, r]));
+    box.innerHTML = `
+      <h2 class="section-title">Kitoblar</h2>
+      <div class="grid">${books.length ? books.map(b => {
+        const r = started.get(b.id);
+        return `<article class="card book">
+          <div class="cover" aria-hidden="true">${esc((b.title || "?").trim().charAt(0) || "?")}</div>
+          <h3>${esc(b.title)}</h3>
+          <p class="muted small">${esc(b.author || "Muallif ko‘rsatilmagan")} · ${esc(b.category)}</p>
+          ${r ? statusBadge(r.status)
+              : `<button class="btn primary block" data-start="${esc(b.id)}">O‘qishni boshlash</button>`}
+        </article>`;
+      }).join("") : '<div class="empty">Hozircha kitoblar yo‘q.</div>'}</div>
+      <h2 class="section-title">Mening o‘qishlarim</h2>
+      <div class="list">${readings.length ? readings.map(readingCard).join("")
+        : '<div class="empty">Hali o‘qish boshlanmagan. Yuqoridan kitob tanlang.</div>'}</div>`;
+
+    $$("[data-start]", box).forEach(btn => btn.addEventListener("click", () => run(async () => {
+      await api("/readings", { method: "POST", body: { user_id: user.id, book_id: Number(btn.dataset.start) } });
+      toast("O‘qish boshlandi");
+      renderBooks();
+    })));
+    $$("[data-review]", box).forEach(btn => btn.addEventListener("click", () => openReviewDialog(Number(btn.dataset.review))));
+    $$("[data-questions]", box).forEach(btn => btn.addEventListener("click", () => openQuestionsDialog(Number(btn.dataset.questions))));
+  } catch (err) {
+    box.innerHTML = `<p class="error">${esc(err.message)}</p>`;
+  }
+}
+
+function openReviewDialog(readingId) {
+  openDialog("Taqriz yozish", `
+    <label>Taqriz matni
+      <textarea name="body" required minlength="100" rows="9" id="rv-text"
+        placeholder="Kitob haqida fikringiz, asosiy g‘oyalar va xulosangiz…"></textarea>
+    </label>
+    <p class="muted small"><span id="rv-count">0</span> / 100 belgi (kamida). Yangi taqriz eskisini almashtiradi.</p>`,
+    async f => {
+      await api(`/readings/${readingId}/review`, { method: "POST", body: { body: String(f.get("body")) } });
+      toast("Taqriz moderatsiyaga yuborildi");
+      renderBooks();
+    });
+  const ta = $("#rv-text"), cnt = $("#rv-count");
+  ta.addEventListener("input", () => { cnt.textContent = ta.value.length; });
+}
+
+function openQuestionsDialog(readingId) {
+  const block = i => `<fieldset class="q">
+      <legend>Savol ${i + 1}</legend>
+      <input name="p${i}" required minlength="5" maxlength="1000" placeholder="Savol matni" aria-label="Savol ${i + 1} matni">
+      <div class="opts">${["A", "B", "C", "D"].map(L =>
+        `<label class="opt"><span>${L}</span><input name="o${L}${i}" required maxlength="500" aria-label="${L} varianti"></label>`).join("")}</div>
+      <label>To‘g‘ri javob
+        <select name="c${i}"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+      </label>
+    </fieldset>`;
+  openDialog("Savollar (kamida 5 ta)", `<p class="muted small">Yuborilganda oldingi savollar almashtiriladi.</p>` +
+    [0, 1, 2, 3, 4].map(block).join(""), async f => {
+      const questions = [0, 1, 2, 3, 4].map(i => ({
+        prompt: String(f.get(`p${i}`)),
+        option_a: String(f.get(`oA${i}`)), option_b: String(f.get(`oB${i}`)),
+        option_c: String(f.get(`oC${i}`)), option_d: String(f.get(`oD${i}`)),
+        correct_option: String(f.get(`c${i}`))
+      }));
+      await api(`/readings/${readingId}/questions`, { method: "POST", body: { questions } });
+      toast("Savollar saqlandi");
+      renderBooks();
+    });
+}
+
+/* ---------- Media ---------- */
+let mediaFilter = "";
+async function renderMedia() {
+  const box = $("#media-body");
+  box.innerHTML = LOADING;
+  try {
+    const [items, progress] = await Promise.all([
+      api("/media", { params: mediaFilter ? { media_type: mediaFilter } : undefined }),
+      api(`/media/progress/${user.id}`)
+    ]);
+    const prog = new Map(progress.map(p => [p.media_id, p]));
+    box.innerHTML = `
+      <div class="filters">
+        <label style="grid-auto-flow:column;align-items:center">Tur
+          <select id="media-type">
+            <option value="">Barchasi</option>
+            ${Object.entries(TYPE).map(([k, v]) => `<option value="${k}" ${k === mediaFilter ? "selected" : ""}>${v}</option>`).join("")}
+          </select>
+        </label>
+      </div>
+      <p class="muted small">Ko‘rish progressi saqlanadi. Media ko‘rishning o‘zi coin bermaydi.</p>
+      <div class="grid" style="margin-top:12px">${items.length ? items.map(m => {
+        const p = prog.get(m.id);
+        const href = safeHref(m.url);
+        return `<article class="card">
+          <span class="badge">${esc(TYPE[m.media_type] || m.media_type)}</span>
+          <h3 style="margin-top:8px">${esc(m.title)}</h3>
+          <p class="muted small">${esc(m.category)}${m.duration_minutes ? " · " + esc(m.duration_minutes) + " daqiqa" : ""}</p>
+          <p>${esc(m.description)}</p>
+          ${href ? `<a class="btn ghost small" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Materialni ochish ↗</a>` : ""}
+          <form class="progress" data-progress="${esc(m.id)}">
+            <label>Ko‘rilgan daqiqa
+              <input type="number" name="watched" min="0" value="${p ? esc(p.watched_minutes) : 0}">
+            </label>
+            <div class="inline"><label class="check"><input type="checkbox" name="completed" ${p && p.completed ? "checked" : ""}> Tugatdim</label>
+            <button class="btn small primary" type="submit">Saqlash</button></div>
+          </form>
+        </article>`;
+      }).join("") : '<div class="empty">Bu turda materiallar yo‘q.</div>'}</div>`;
+
+    $("#media-type").addEventListener("change", e => { mediaFilter = e.target.value; renderMedia(); });
+    $$("[data-progress]", box).forEach(form => form.addEventListener("submit", e => {
+      e.preventDefault();
+      const f = new FormData(form);
+      run(async () => {
+        const watched = Math.max(0, parseInt(f.get("watched"), 10) || 0);
+        await api(`/media/${form.dataset.progress}/progress`, { method: "POST",
+          body: { user_id: user.id, watched_minutes: watched, completed: f.get("completed") === "on" } });
+        toast("Progress saqlandi");
+        renderMedia();
+      });
+    }));
+  } catch (err) {
+    box.innerHTML = `<p class="error">${esc(err.message)}</p>`;
+  }
+}
+
+/* ---------- Practice ---------- */
+async function renderPractice() {
+  const box = $("#practice-body");
+  box.innerHTML = LOADING;
+  try {
+    const [tasks, subs] = await Promise.all([api("/practice/catalogue"), api("/practice/submissions", { params: { user_id: user.id } })]);
+    const titles = new Map(tasks.map(t => [t.id, t.title]));
+    const fields = [...new Set(tasks.map(t => t.field))].sort();
+    box.innerHTML = `
+      <div class="filters">
+        <label style="grid-auto-flow:column;align-items:center">Yo‘nalish
+          <select id="practice-field">
+            <option value="">Barchasi</option>
+            ${fields.map(f => `<option value="${esc(f)}" ${f === practiceField ? "selected" : ""}>${esc(f)}</option>`).join("")}
+          </select>
+        </label>
+      </div>
+      <div class="grid">${tasks.filter(t => !practiceField || t.field === practiceField).map(t => `
+        <article class="card">
+          <span class="badge">${esc(t.field)}</span>
+          <h3 style="margin-top:8px">${esc(t.title)}</h3>
+          <p>${esc(t.description)}</p>
+          ${t.instructions ? `<p class="muted small">${esc(t.instructions)}</p>` : ""}
+          <div class="chips">${(t.skills || []).map(s => `<span class="chip">${esc(s)}</span>`).join("")}</div>
+          <p class="small"><strong>Mukofot:</strong> ${esc(t.coin_reward)} BC</p>
+          <button class="btn primary block" data-submit="${esc(t.id)}">Topshirish</button>
+        </article>`).join("") || '<div class="empty">Bu yo‘nalishda topshiriq yo‘q.</div>'}</div>
+      <h2 class="section-title">Mening topshiriqlarim</h2>
+      <div class="list">${subs.length ? subs.map(s => `
+        <article class="card">
+          <div class="row"><div class="grow"><h3>${esc(titles.get(s.task_id) || "Topshiriq #" + s.task_id)}</h3>
+            <p class="muted small">Ish ID: ${esc(s.id)}</p></div>${statusBadge(s.status)}</div>
+          ${s.feedback ? `<div class="feedback">${esc(s.feedback)}</div>` : ""}
+        </article>`).join("") : '<div class="empty">Hali topshiriq yuborilmagan.</div>'}</div>`;
+
+    $("#practice-field").addEventListener("change", e => { practiceField = e.target.value; renderPractice(); });
+    $$("[data-submit]", box).forEach(btn => btn.addEventListener("click", () => {
+      openDialog("Topshiriqni yuborish", `
+        <label>Yechim va izoh
+          <textarea name="answer_text" required minlength="20" maxlength="12000" rows="8"
+            placeholder="Yechimingiz, xulosalaringiz va izohingiz…"></textarea>
+        </label>
+        <label>Dalil havolasi (ixtiyoriy)
+          <input name="evidence_url" type="url" maxlength="1000" placeholder="https://…">
+        </label>`,
+        async f => {
+          const evidence = String(f.get("evidence_url") || "").trim();
+          if (evidence && !safeHref(evidence)) throw new Error("Dalil havolasi http:// yoki https:// bilan boshlanishi kerak");
+          await api(`/practice/tasks/${btn.dataset.submit}/submissions`, { method: "POST",
+            body: { user_id: user.id, answer_text: String(f.get("answer_text")), evidence_url: evidence } });
+          toast("Topshiriq yuborildi");
+          renderPractice();
+        });
+    }));
+  } catch (err) {
+    box.innerHTML = `<p class="error">${esc(err.message)}</p>`;
+  }
+}
+let practiceField = "";
+
+/* ---------- Admin (prototype) ---------- */
+async function renderAdmin() {
+  const box = $("#admin-stats");
+  box.innerHTML = LOADING;
+  try {
+    const s = await api("/admin/summary");
+    box.innerHTML = [
+      ["Talabalar", s.students], ["Faol kitoblar", s.active_books], ["O‘qishlar", s.readings],
+      ["Tasdiqlangan", s.approved_readings], ["Berilgan coin", s.coins_issued], ["Kutilayotgan so‘rov", s.pending_rewards]
+    ].map(([k, v]) => `<div class="stat"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
+  } catch (err) {
+    box.innerHTML = `<p class="error">${esc(err.message)}</p>`;
+  }
+}
+
+$("#admin-book-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  run(async () => {
+    await api("/books", { method: "POST", body: { title: String(f.get("title")), author: String(f.get("author") || ""), category: String(f.get("category") || "General") } });
+    toast("Kitob qo‘shildi"); e.target.reset(); renderAdmin();
+  });
+});
+$("#admin-media-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  run(async () => {
+    const url = String(f.get("url")).trim();
+    if (!safeHref(url)) throw new Error("Havola http:// yoki https:// bilan boshlanishi kerak");
+    const dur = parseInt(f.get("duration_minutes"), 10);
+    await api("/media", { method: "POST", body: {
+      title: String(f.get("title")), description: String(f.get("description") || ""),
+      media_type: String(f.get("media_type")), category: String(f.get("category") || "General"),
+      url, duration_minutes: Number.isFinite(dur) && dur > 0 ? dur : null } });
+    toast("Media qo‘shildi"); e.target.reset(); renderAdmin();
+  });
+});
+$("#admin-approve-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const id = Number(new FormData(e.target).get("reading_id"));
+  run(async () => {
+    const r = await api(`/readings/${id}/approve`, { method: "POST" });
+    toast(r.coin_awarded ? "O‘qish tasdiqlandi, talabaga coin berildi" : "Bu o‘qish avval tasdiqlangan");
+    e.target.reset(); renderAdmin();
+  });
+});
+$("#admin-review-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  run(async () => {
+    const r = await api(`/practice/submissions/${f.get("submission_id")}/review`, { method: "POST",
+      body: { approved: f.get("approved") === "true", feedback: String(f.get("feedback") || "") } });
+    toast(`Holat: ${r.status}${r.coin_awarded && r.coin_awarded !== "0" ? ", +" + r.coin_awarded + " BC" : ""}`);
+    e.target.reset(); renderAdmin();
+  });
+});
+
+/* ---------- boot ---------- */
+if (!location.hash) history.replaceState(null, "", "#home");
+route();
+})();
+</script>
+</body>
+</html>
